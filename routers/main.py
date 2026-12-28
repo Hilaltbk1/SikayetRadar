@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from routers.users_router import router as user_router
 from routers.posts_router import router as post_router, model_save_path
 from typing import AsyncIterator
+from fastapi.middleware.cors import CORSMiddleware
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -13,8 +14,17 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(lifespan=lifespan)
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 app.include_router(post_router, prefix="/posts")
 app.include_router(user_router, prefix="/users")
 
-import os
-print(os.listdir(model_save_path))
+@app.get("/")
+async def root():
+    return {"message": "SikayetRadar API calisiyor", "docs": "/docs"}

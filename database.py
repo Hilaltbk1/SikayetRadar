@@ -1,29 +1,38 @@
+import os
+from dotenv import load_dotenv
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 from sqlmodel import SQLModel
+from pathlib import Path
 
-DATABASE_URL = "mysql+aiomysql://root:hellohilal123@127.0.0.1:3306/mydatabase1"
+load_dotenv(Path(__file__).resolve().parent / ".env")
 
-# Asenkron motor
+
+DATABASE_URL = os.getenv("DATABASE_URL")
+
 engine = create_async_engine(DATABASE_URL, echo=True)
 
-# Asenkron session yaratmak için sessionmaker
 async_session = sessionmaker(
     bind=engine, class_=AsyncSession, expire_on_commit=False, future=True
 )
 
-Base = declarative_base()
 
 async def init_db():
     try:
-        # Veritabanı bağlantısı kurulabilir, tablolar yaratılabilir.
+        from models import User, Post  # tablolarin kayitli olmasi icin
+
         async with engine.begin() as conn:
-            # Eğer SQLModel kullanıyorsanız, aşağıdaki satırı güncelledim:
-            await conn.run_sync(SQLModel.metadata.create_all)
-        print("Veritabanı bağlantısı başarıyla kuruldu.")
+            def _create(sync_conn):
+                User.metadata.create_all(sync_conn, checkfirst=True)
+                SQLModel.metadata.create_all(sync_conn, checkfirst=True)
+
+            await conn.run_sync(_create)
+        print("Veritabani baglantisi basariyla kuruldu.")
     except Exception as e:
-        print(f"Veritabanı bağlantısı hatası: {e}")
+        print(f"Veritabani baglanti hatasi: {e}")
+        raise
+
 
 async def close_db():
     await engine.dispose()
-    print("Veritabanı bağlantısı başarıyla kapatıldı.")
+    print("Veritabani baglantisi kapatildi.")

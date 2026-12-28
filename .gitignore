@@ -1,0 +1,9 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+.idea/
+.env
+bert_model/
+my-app/node_modules/
+my-app/build/

@@ -54,23 +54,27 @@ export const deleteUser = async (userId) => {
   }
 };
 
-export const createPost = async (userId,content) => {
+export const createPost = async (userId, content) => {
   if (!userId || !content) {
     throw new Error("userId ve content gereklidir.");
   }
 
- try {
-    // Burada params kullanarak user_id'yi query string olarak gönderiyoruz
-      const response = await axios.post(`${API_URL}/posts/posts/create_post/${userId}`, {
-            post: content  // content'i post olarak gönderiyoruz
-        });
+  try {
+    const response = await axios.post(
+      `${API_URL}/posts/posts/create_post/${userId}?user_id=${userId}`,
+      {
+        post: content,
+        user_id: Number(userId),
+        like_count: 0,
+        comment: ""
+      }
+    );
     return response.data;
   } catch (error) {
     console.error('Error creating post:', error.response?.data || error.message);
     throw error;
   }
 };
-
 export const updatePost = async (postId,content) =>{
   try{
     const response = await axios.put(`${API_URL}/posts/update_post/${postId}`,{
