@@ -4,7 +4,7 @@ from sqlmodel import select
 from database import async_session
 from models import User, Post
 import logging
-
+from sqlalchemy.orm import selectinload
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
@@ -144,10 +144,16 @@ async def delete_post(post_id: int):
     except SQLAlchemyError as e:
         logger.error("Bir hata meydana geldi: %s", str(e), exc_info=True)
         raise HTTPException(status_code=500, detail="Post could not be deleted")
+
+
 async def delete_user(user_id: int):
     try:
         async with async_session() as session:
-            sql_ = select(User).where(User.id == user_id)
+            sql_ = (
+                select(User)
+                .options(selectinload(User.posts))
+                .where(User.id == user_id)
+            )
             result = await session.execute(sql_)
             existing_user = result.scalar_one_or_none()
 
@@ -158,14 +164,12 @@ async def delete_user(user_id: int):
                 await session.delete(post)
 
             await session.flush()
-
             await session.delete(existing_user)
             await session.commit()
-            return existing_user
+            return {"message": "Kullanici ve postlari silindi", "id": user_id}
     except SQLAlchemyError as e:
         logger.error("Bir hata meydana geldi: %s", str(e), exc_info=True)
         raise HTTPException(status_code=500, detail="User could not be deleted")
-
 
 
 
