@@ -144,24 +144,27 @@ async def delete_post(post_id: int):
     except SQLAlchemyError as e:
         logger.error("Bir hata meydana geldi: %s", str(e), exc_info=True)
         raise HTTPException(status_code=500, detail="Post could not be deleted")
-
 async def delete_user(user_id: int):
     try:
         async with async_session() as session:
             sql_ = select(User).where(User.id == user_id)
             result = await session.execute(sql_)
-            existing_user = result.scalar_one_or_none()  # Mevcut kullanıcıyı almak için kullanılır
+            existing_user = result.scalar_one_or_none()
 
             if existing_user is None:
                 raise HTTPException(status_code=404, detail="User not found")
 
-            await session.delete(existing_user)  # Mevcut kullanıcıyı sil
+            for post in list(existing_user.posts):
+                await session.delete(post)
+
+            await session.flush()
+
+            await session.delete(existing_user)
             await session.commit()
             return existing_user
     except SQLAlchemyError as e:
         logger.error("Bir hata meydana geldi: %s", str(e), exc_info=True)
         raise HTTPException(status_code=500, detail="User could not be deleted")
-
 
 
 
