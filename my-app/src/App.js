@@ -66,8 +66,10 @@ const App = () => {
             const newPost = await createPost(userId, content);
             setPosts(prevPosts => Array.isArray(prevPosts) ? [...prevPosts, newPost] : [newPost]);  // Yeni postu state'e ekle
             setUsers(prevUsers =>
-            prevUsers.map(user =>
-                user.id === parseInt(userId) ? { ...user, posts: [...user.posts, newPost] } : user
+                prevUsers.map(user =>
+                    user.id === parseInt(userId)
+                        ? { ...user, posts: [...(user.posts || []), newPost] }
+                        : user
                 )
             );
             setContent("");  // Input alanını temizle
